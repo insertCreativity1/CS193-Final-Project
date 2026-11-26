@@ -66,8 +66,8 @@ public class Player {
         for (Card card : hand) {
             if (card.getValue().equals("Second Chance")) {
                 if (check) {
-                    Card c = new Card("Action", "Second Chance");
-                    hand.remove(hand.indexOf(c));
+                    //Card c = new Card("Action", "Second Chance");
+                    hand.removeIf(c -> card.getValue().equals("Second Chance"));
                 }
                 return true;
             }
@@ -108,6 +108,21 @@ public class Player {
                     modifiers.add(card.getValue());
                 }
             }
+            for (String s : modifiers) {
+                if (s.equals("+2")) {
+                    total += 2;
+                } else if (s.equals("+4")) {
+                    total += 4;
+                } else if (s.equals("+6")) {
+                    total += 6;
+                }  else if (s.equals("+8")) {
+                    total += 8;
+                } else if (s.equals("+10")) {
+                    total += 10;
+                } else if (s.equals("x2")) {
+                    total *= 2;
+                }
+            }
         }
         hand.clear();
         active = true;
@@ -115,7 +130,6 @@ public class Player {
     }
 
     // Getters
-
     public String getName() {
         return name;
     }

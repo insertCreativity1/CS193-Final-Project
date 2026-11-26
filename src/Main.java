@@ -53,7 +53,32 @@ public static void main(String[] args) {
                     input = scanner.next();
                     if (input.equals("1")) {
                         valid = true;
-                        players[i].hit(deck);
+                        Card c = players[i].hit(deck);
+                        if (c.getValue().equals("Freeze")) {
+                            boolean check = false;
+                            do {
+                                System.out.println("Choose a player to freeze");
+                                input = scanner.next();
+                                for (int j = 0; j < players.length; j++) {
+                                    if (input.equals(players[j].getName())) {
+                                        check = true;
+                                        players[j].stay();
+                                    }
+                                }
+                            } while (!check);
+                        } else if (c.getValue().equals("Flip 3")) {
+                            boolean check = false;
+                            do {
+                                System.out.println("Choose a player to flip 3");
+                                input = scanner.next();
+                                for (int j = 0; j < players.length; j++) {
+                                    if (input.equals(players[j].getName())) {
+                                        check = true;
+                                        players[j].flip3(deck); // DEBUG
+                                    }
+                                }
+                            } while (!check);
+                        }
                     } else if (input.equals("2")) {
                         valid = true;
                         players[i].stay();
@@ -70,13 +95,14 @@ public static void main(String[] args) {
         int inactivePlayers = 0;
         for (int i = 0; i < playerCount; i++) {
             // Entire game over
-            if (players[i].getTotal() >= 200) {
+            if (players[i].getTotal() >= 20) {
                 running = false;
                 break;
             }
 
             // Flip 7 ends round
             if (players[i].flippedSeven()) {
+                System.out.println(players[i].getName() + " has flipped 7!");
                 System.out.println("This round has ended. Counting totals...");
                 for (int j = 0; j < playerCount; j++) {
                     players[j].endRound();
@@ -96,4 +122,5 @@ public static void main(String[] args) {
             }
         }
     }
+    System.out.println("Game over.");
 }
