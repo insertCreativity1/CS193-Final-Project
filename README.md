@@ -21,13 +21,13 @@ I want to create an online version of the card game Flip 7, a card game where ea
 ## Tech Stack
 
 - **Language:** Java
-- **Libraries:** Java.util, Java.io
+- **Libraries:** Java.util
 
 ## Setup
 
 ```bash
 git clone https://github.com/insertCreativity1/CS193-Final-Project
-cd CS193-Final-Project
+cd CS193-Final-Project/src
 ```
 
 ## Usage
@@ -42,7 +42,11 @@ Features you haven't built yet but plan to (pull these from your
 "Schedule" quadrant in the Eisenhower Matrix).
 
 - [ ] Graphics
-- [ ] Additional action cards
+- [x] Additional action cards
+- [ ] With a Vengeance version
+
+## Demo Walkthrough
+https://drive.google.com/file/d/1ig0WsYvWsu1WoL4Z2E0XOQ2gr05cy3a9/view?usp=sharing
 
 ## Author
 
