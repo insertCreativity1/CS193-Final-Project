@@ -127,6 +127,9 @@ public class Player {
                     total *= 2;
                 }
             }
+            if (this.flippedSeven()) {
+                total += 15;
+            }
         }
         overallTotal += total;
         hand.clear();

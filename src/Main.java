@@ -7,6 +7,11 @@ public static void main(String[] args) {
     System.out.println("Welcome to Flip 7!");
     int playerCount = 0;
     boolean valid = false;
+
+    // Win conditions
+    String winner = "";
+    int winningTotal = 0;
+
     do {
         System.out.print("Please enter the number of players. (3-18)\n");
         if (scanner.hasNextInt()) {
@@ -60,7 +65,7 @@ public static void main(String[] args) {
                                 System.out.println("Choose a player to freeze");
                                 input = scanner.next();
                                 for (int j = 0; j < players.length; j++) {
-                                    if (input.equals(players[j].getName())) {
+                                    if (input.equals(players[j].getName()) && players[j].isActive()) {
                                         check = true;
                                         players[j].stay();
                                     }
@@ -72,9 +77,9 @@ public static void main(String[] args) {
                                 System.out.println("Choose a player to flip 3");
                                 input = scanner.next();
                                 for (int j = 0; j < players.length; j++) {
-                                    if (input.equals(players[j].getName())) {
+                                    if (input.equals(players[j].getName()) && players[j].isActive()) {
                                         check = true;
-                                        players[j].flip3(deck); // DEBUG
+                                        players[j].flip3(deck);
                                     }
                                 }
                             } while (!check);
@@ -94,12 +99,6 @@ public static void main(String[] args) {
         // Check if the round or the game ended
         int inactivePlayers = 0;
         for (int i = 0; i < playerCount; i++) {
-            // Entire game over
-            if (players[i].getOverallTotal() >= 20) {
-                running = false;
-                break;
-            }
-
             // Flip 7 ends round
             if (players[i].flippedSeven()) {
                 System.out.println(players[i].getName() + " has flipped 7!");
@@ -111,16 +110,37 @@ public static void main(String[] args) {
             } else if (!players[i].isActive()) {
                 inactivePlayers++;
             }
+
+            // Entire game over
+            if (players[i].getOverallTotal() >= 200) {
+                winner = players[i].getName();
+                winningTotal = players[i].getOverallTotal();
+                running = false;
+            }
         }
 
         // If all players are inactive, end round
         if (inactivePlayers == playerCount) {
             System.out.println("This round has ended. Counting totals...");
-            for (int j = 0; j < playerCount; j++) {
-                players[j].endRound();
-                System.out.println(players[j].getName() + "'s total is " + players[j].getOverallTotal());
+            for (int i = 0; i < playerCount; i++) {
+                players[i].endRound();
+                System.out.println(players[i].getName() + "'s total is " + players[i].getOverallTotal());
+
+                // Entire game over
+                if (players[i].getOverallTotal() >= 200) {
+                    winner = players[i].getName();
+                    winningTotal = players[i].getOverallTotal();
+                    running = false;
+                }
             }
         }
     }
+    System.out.println();
     System.out.println("Game over.");
+    System.out.println(winner + " wins with a total of " + winningTotal);
+    System.out.println("The final stats:");
+    for (int j = 0; j < playerCount; j++) {
+        System.out.println(players[j].getName() + "'s total is " + players[j].getOverallTotal());
+    }
+    System.out.println("Click run to play again.");
 }
