@@ -45,6 +45,7 @@ public class Deck {
     public Card deal() {
         if (deck.size() <= 0) {
             this.reset();
+            this.shuffle();
         }
         return deck.remove(0);
     }

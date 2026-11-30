@@ -34,9 +34,12 @@ public class Player {
                         }
                         System.out.println(name + " busted!\nPlay again next round.");
                         hand.clear();
-                        valid = false;
-                        break;
+                    } else {
+                        System.out.println(name + " used their Second Chance! The duplicate "
+                                + c.getValue() + " and the Second Chance are discarded.");
                     }
+                    valid = false;
+                    break;
                 }
             }
             if (valid) {
@@ -63,11 +66,10 @@ public class Player {
     // Returns if a player has a "Second Chance" card
     // If sent with "true" then remove the card from hand
     public boolean secondChance(boolean check) {
-        for (Card card : hand) {
-            if (card.getValue().equals("Second Chance")) {
+        for (int i = 0; i < hand.size(); i++) {
+            if (hand.get(i).getValue().equals("Second Chance")) {
                 if (check) {
-                    //Card c = new Card("Action", "Second Chance");
-                    hand.removeIf(c -> card.getValue().equals("Second Chance"));
+                    hand.remove(i);
                 }
                 return true;
             }
