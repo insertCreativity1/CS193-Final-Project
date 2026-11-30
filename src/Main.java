@@ -57,9 +57,77 @@ public static void main(String[] args) {
                 do {
                     System.out.println("Would you like to hit or stay?\n1: Hit\n2: Stay");
                     input = scanner.next();
-                    // HIt
+                    // Hit
                     if (input.equals("1")) {
                         valid = true;
+                        Card c = players[i].hit(deck);
+
+                        // Queue of action cards waiting to be played, and who must play each one.
+                        // Flip 3 can add more actions to the queue, so this loops until it's empty.
+                        ArrayList<Card> pending = new ArrayList<>();
+                        ArrayList<Player> owners = new ArrayList<>();
+                        if (c.getValue().equals("Freeze") || c.getValue().equals("Flip 3")) {
+                            pending.add(c);
+                            owners.add(players[i]);
+                        }
+
+                        while (!pending.isEmpty()) {
+                            Card action = pending.remove(0);
+                            Player owner = owners.remove(0);
+                            boolean freeze = action.getValue().equals("Freeze");
+                            String actionName;
+                            if (freeze) {
+                                actionName = "freeze";
+                            } else {
+                                actionName = "flip 3";
+                            }
+
+                            // Nobody left to target: the action is discarded
+                            boolean anyActive = false;
+                            for (int j = 0; j < players.length; j++) {
+                                if (players[j].isActive()) {
+                                    anyActive = true;
+                                }
+                            }
+                            if (!anyActive) {
+                                System.out.println("No active players left. " + action.getValue() + " is discarded.");
+                                continue;
+                            }
+
+                            boolean check = false;
+                            do {
+                                System.out.println(owner.getName() + ", choose a player to " + actionName);
+                                input = scanner.next();
+                                for (int j = 0; j < players.length; j++) {
+                                    if (!check && input.equals(players[j].getName()) && players[j].isActive()) {
+                                        check = true;
+                                        if (freeze) {
+                                            players[j].stay();
+                                        } else {
+                                            // Freeze / Flip 3 flipped during this Flip 3 come back
+                                            // here, and belong to the player who flipped them
+                                            ArrayList<Card> newActions = players[j].flip3(deck);
+                                            for (Card a : newActions) {
+                                                pending.add(a);
+                                                owners.add(players[j]);
+                                            }
+                                        }
+                                    }
+                                }
+                                if (!check) {
+                                    System.out.println("No active player with that name. Please try again.");
+                                }
+                            } while (!check);
+
+                            // A Flip 7 ends the round, so remaining actions don't get played
+                            for (int j = 0; j < players.length; j++) {
+                                if (players[j].flippedSeven()) {
+                                    pending.clear();
+                                    owners.clear();
+                                }
+                            }
+                        }
+                        /*valid = true;
                         Card c = players[i].hit(deck);
                         // Action Cards
                         if (c.getValue().equals("Freeze")) {
@@ -86,7 +154,7 @@ public static void main(String[] args) {
                                     }
                                 }
                             } while (!check);
-                        }
+                        }*/
                         // Stay
                     } else if (input.equals("2")) {
                         valid = true;
@@ -149,4 +217,5 @@ public static void main(String[] args) {
         System.out.println(players[j].getName() + "'s total is " + players[j].getOverallTotal());
     }
     System.out.println("Click run to play again.");
+    System.out.println();
 }

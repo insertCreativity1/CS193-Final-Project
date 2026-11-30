@@ -86,8 +86,7 @@ public class Player {
     public ArrayList<Card> flip3(Deck deck) {
         ArrayList<Card> pending = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
-            Card c = deck.deal();
-            System.out.println(name + " flipped " + c.getValue());
+            Card c = this.hit(deck);
 
             // Set action cards aside
             if (c.getType().equals("Action") && !c.getValue().equals("Second Chance")) {
