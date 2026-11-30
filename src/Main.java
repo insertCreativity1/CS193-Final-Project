@@ -62,18 +62,182 @@ public static void main(String[] args) {
                         valid = true;
                         Card c = players[i].hit(deck);
 
-                        // Queue of action cards waiting to be played, and who must play each one.
-                        // Flip 3 can add more actions to the queue, so this loops until it's empty.
+                        // Action cards queue
                         ArrayList<Card> pending = new ArrayList<>();
                         ArrayList<Player> owners = new ArrayList<>();
-                        if (c.getValue().equals("Freeze") || c.getValue().equals("Flip 3")) {
+                        if (c.getValue().equals("Freeze") || c.getValue().equals("Flip 3")
+                                || c.getValue().equals("Swap") || c.getValue().equals("Steal")) {
                             pending.add(c);
                             owners.add(players[i]);
                         }
 
                         while (!pending.isEmpty()) {
+                            // Check for Flip7
+                            boolean sevenFlipped = false;
+                            for (int j = 0; j < players.length; j++) {
+                                if (players[j].flippedSeven()) {
+                                    sevenFlipped = true;
+                                }
+                            }
+                            if (sevenFlipped) {
+                                pending.clear();
+                                owners.clear();
+                                break;
+                            }
+
                             Card action = pending.remove(0);
                             Player owner = owners.remove(0);
+
+                            // Steal - take a card from another player
+                            if (action.getValue().equals("Steal")) {
+                                ArrayList<Player> holders = new ArrayList<>();
+                                ArrayList<Card> cards = new ArrayList<>();
+                                ArrayList<String> labels = new ArrayList<>();
+                                for (Player p : players) {
+                                    if (p == owner) {
+                                        continue;
+                                    }
+                                    for (Card face : p.getHand()) {
+                                        if (owner.canReceive(face, null)) {
+                                            holders.add(p);
+                                            cards.add(face);
+                                            labels.add(p.getName() + ": " + face.getValue());
+                                        }
+                                    }
+                                }
+
+                                if (cards.isEmpty()) {
+                                    System.out.println("There is nothing to steal. Steal is discarded.");
+                                } else {
+                                    int choice = -1;
+                                    while (choice == -1) {
+                                        System.out.println(owner.getName() + ", choose a card to steal.");
+                                        for (int k = 0; k < labels.size(); k++) {
+                                            System.out.println((k + 1) + ": " + labels.get(k));
+                                        }
+                                        String text = scanner.next();
+                                        try {
+                                            int n = Integer.parseInt(text);
+                                            if (n >= 1 && n <= labels.size()) {
+                                                choice = n - 1;
+                                            }
+                                        } catch (NumberFormatException e) {
+                                            e.printStackTrace();
+                                        }
+                                        if (choice == -1) {
+                                            System.out.println("Invalid choice. Please try again.");
+                                        }
+                                    }
+
+                                    Player victim = holders.get(choice);
+                                    Card stolen = cards.get(choice);
+                                    System.out.println(owner.getName() + " steals " + stolen.getValue()
+                                            + " from " + victim.getName() + ".");
+                                    victim.removeCard(stolen);
+                                    owner.receiveCard(stolen);
+                                }
+                                continue;
+                            }
+
+                            // Swap - switch cards between two players
+                            if (action.getValue().equals("Swap")) {
+                                ArrayList<Player> holders = new ArrayList<>();
+                                ArrayList<Card> cards = new ArrayList<>();
+                                ArrayList<String> labels = new ArrayList<>();
+                                for (Player p : players) {
+                                    for (Card face : p.getHand()) {
+                                        boolean hasPartner = false;
+                                        for (Player q : players) {
+                                            for (Card otherFace : q.getHand()) {
+                                                if (p != q && p.canReceive(otherFace, face)
+                                                        && q.canReceive(face, otherFace)) {
+                                                    hasPartner = true;
+                                                }
+                                            }
+                                        }
+                                        if (hasPartner) {
+                                            holders.add(p);
+                                            cards.add(face);
+                                            labels.add(p.getName() + ": " + face.getValue());
+                                        }
+                                    }
+                                }
+
+                                if (cards.isEmpty()) {
+                                    System.out.println("Nothing can be swapped. Swap is discarded.");
+                                } else {
+                                    int firstChoice = -1;
+                                    while (firstChoice == -1) {
+                                        System.out.println(owner.getName() + ", choose the first card to swap.");
+                                        for (int k = 0; k < labels.size(); k++) {
+                                            System.out.println((k + 1) + ": " + labels.get(k));
+                                        }
+                                        String text = scanner.next();
+                                        try {
+                                            int n = Integer.parseInt(text);
+                                            if (n >= 1 && n <= labels.size()) {
+                                                firstChoice = n - 1;
+                                            }
+                                        } catch (NumberFormatException e) {
+                                            e.printStackTrace();
+                                        }
+                                        if (firstChoice == -1) {
+                                            System.out.println("Invalid choice. Please try again.");
+                                        }
+                                    }
+                                    Player swapA = holders.get(firstChoice);
+                                    Card cardX = cards.get(firstChoice);
+
+                                    // Second card from another player
+                                    ArrayList<Player> holders2 = new ArrayList<>();
+                                    ArrayList<Card> cards2 = new ArrayList<>();
+                                    ArrayList<String> labels2 = new ArrayList<>();
+                                    for (Player q : players) {
+                                        for (Card face : q.getHand()) {
+                                            if (swapA != q && swapA.canReceive(face, cardX)
+                                                    && q.canReceive(cardX, face)) {
+                                                holders2.add(q);
+                                                cards2.add(face);
+                                                labels2.add(q.getName() + ": " + face.getValue());
+                                            }
+                                        }
+                                    }
+
+                                    int secondChoice = -1;
+                                    while (secondChoice == -1) {
+                                        System.out.println("Swap " + swapA.getName() + "'s " + cardX.getValue()
+                                                + " with which card?");
+                                        for (int k = 0; k < labels2.size(); k++) {
+                                            System.out.println((k + 1) + ": " + labels2.get(k));
+                                        }
+                                        String text = scanner.next();
+                                        try {
+                                            int n = Integer.parseInt(text);
+                                            if (n >= 1 && n <= labels2.size()) {
+                                                secondChoice = n - 1;
+                                            }
+                                        } catch (NumberFormatException e) {
+                                            e.printStackTrace();
+                                        }
+                                        if (secondChoice == -1) {
+                                            System.out.println("Invalid choice. Please try again.");
+                                        }
+                                    }
+                                    Player swapB = holders2.get(secondChoice);
+                                    Card cardY = cards2.get(secondChoice);
+
+                                    System.out.println(owner.getName() + " swaps " + swapA.getName() + "'s "
+                                            + cardX.getValue() + " with " + swapB.getName() + "'s "
+                                            + cardY.getValue() + ".");
+                                    // Check for duplicates and busts
+                                    swapA.removeCard(cardX);
+                                    swapB.removeCard(cardY);
+                                    swapA.receiveCard(cardY);
+                                    swapB.receiveCard(cardX);
+                                }
+                                continue;
+                            }
+
                             boolean freeze = action.getValue().equals("Freeze");
                             String actionName;
                             if (freeze) {
@@ -104,8 +268,7 @@ public static void main(String[] args) {
                                         if (freeze) {
                                             players[j].stay();
                                         } else {
-                                            // Freeze / Flip 3 flipped during this Flip 3 come back
-                                            // here, and belong to the player who flipped them
+                                            // Flip3 Actions
                                             ArrayList<Card> newActions = players[j].flip3(deck);
                                             for (Card a : newActions) {
                                                 pending.add(a);
@@ -118,43 +281,7 @@ public static void main(String[] args) {
                                     System.out.println("No active player with that name. Please try again.");
                                 }
                             } while (!check);
-
-                            // A Flip 7 ends the round, so remaining actions don't get played
-                            for (int j = 0; j < players.length; j++) {
-                                if (players[j].flippedSeven()) {
-                                    pending.clear();
-                                    owners.clear();
-                                }
-                            }
                         }
-                        /*valid = true;
-                        Card c = players[i].hit(deck);
-                        // Action Cards
-                        if (c.getValue().equals("Freeze")) {
-                            boolean check = false;
-                            do {
-                                System.out.println("Choose a player to freeze");
-                                input = scanner.next();
-                                for (int j = 0; j < players.length; j++) {
-                                    if (input.equals(players[j].getName()) && players[j].isActive()) {
-                                        check = true;
-                                        players[j].stay();
-                                    }
-                                }
-                            } while (!check);
-                        } else if (c.getValue().equals("Flip 3")) {
-                            boolean check = false;
-                            do {
-                                System.out.println("Choose a player to flip 3");
-                                input = scanner.next();
-                                for (int j = 0; j < players.length; j++) {
-                                    if (input.equals(players[j].getName()) && players[j].isActive()) {
-                                        check = true;
-                                        players[j].flip3(deck);
-                                    }
-                                }
-                            } while (!check);
-                        }*/
                         // Stay
                     } else if (input.equals("2")) {
                         valid = true;
