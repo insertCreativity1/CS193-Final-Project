@@ -12,6 +12,7 @@ public static void main(String[] args) {
     String winner = "";
     int winningTotal = 0;
 
+    // Get players
     do {
         System.out.print("Please enter the number of players. (3-18)\n");
         if (scanner.hasNextInt()) {
@@ -56,9 +57,11 @@ public static void main(String[] args) {
                 do {
                     System.out.println("Would you like to hit or stay?\n1: Hit\n2: Stay");
                     input = scanner.next();
+                    // HIt
                     if (input.equals("1")) {
                         valid = true;
                         Card c = players[i].hit(deck);
+                        // Action Cards
                         if (c.getValue().equals("Freeze")) {
                             boolean check = false;
                             do {
@@ -84,6 +87,7 @@ public static void main(String[] args) {
                                 }
                             } while (!check);
                         }
+                        // Stay
                     } else if (input.equals("2")) {
                         valid = true;
                         players[i].stay();
@@ -135,10 +139,12 @@ public static void main(String[] args) {
             }
         }
     }
+
+    // Game end
     System.out.println();
     System.out.println("Game over.");
     System.out.println(winner + " wins with a total of " + winningTotal);
-    System.out.println("The final stats:");
+    System.out.println("The final points:");
     for (int j = 0; j < playerCount; j++) {
         System.out.println(players[j].getName() + "'s total is " + players[j].getOverallTotal());
     }

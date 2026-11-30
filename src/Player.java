@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 
 public class Player {
+    // Instance Variables
     String name;
     ArrayList<Card> hand;
     boolean active;
@@ -18,14 +19,16 @@ public class Player {
         int overallTotal = 0;
     }
 
-    // When a player draws a card
+    // Hit - when a player draws a card
     public Card hit(Deck deck) {
         boolean valid = true;
         Card c = deck.deal();
         System.out.println("Your card is " + c.getValue());
+        // Check if there's a duplicate card
         if (c.getType().equals("Number")) {
             for (Card card : hand) {
                 if (c.getValue().equals(card.getValue())) {
+                    // Second Chance saves
                     if (!this.secondChance(true)) {
                         active = false;
                         try {
@@ -44,6 +47,7 @@ public class Player {
                     break;
                 }
             }
+            // Add card to hand
             if (valid) {
                 hand.add(c);
                 numCount++;
@@ -60,13 +64,12 @@ public class Player {
         System.out.println(name + " is not active for the rest of this round.");
     }
 
-    // Check for Flip 7
+    // Check for Flip 7 - when a player has 7 number cards
     public boolean flippedSeven () {
         return active && numCount >= 7;
     }
 
     // Returns if a player has a "Second Chance" card
-    // If sent with "true" then remove the card from hand
     public boolean secondChance(boolean check) {
         for (int i = 0; i < hand.size(); i++) {
             if (hand.get(i).getValue().equals("Second Chance")) {
@@ -112,6 +115,7 @@ public class Player {
                     modifiers.add(card.getValue());
                 }
             }
+            // Add modifiers to total
             for (String s : modifiers) {
                 if (s.equals("+2")) {
                     total += 2;
@@ -127,6 +131,7 @@ public class Player {
                     total *= 2;
                 }
             }
+            // Flip7 bonus adds 15 points
             if (this.flippedSeven()) {
                 total += 15;
             }

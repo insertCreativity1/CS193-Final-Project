@@ -21,6 +21,7 @@ public class Deck {
     // Resets deck when empty
     public void reset() {
         deck.clear();
+        // Number cards
         deck.add(new Card("Number", String.valueOf(0)));
         deck.add(new Card("Number", String.valueOf(1)));
         for (int i = 2; i < 13; i++) {
@@ -28,11 +29,13 @@ public class Deck {
                 deck.add(new Card("Number", String.valueOf(i)));
             }
         }
+        // Action cards
         for (int i = 0; i < 3; i++) {
             deck.add(new Card("Action", "Freeze"));
             deck.add(new Card("Action", "Second Chance"));
-            //deck.add(new Card("Action", "Flip 3"));
+            deck.add(new Card("Action", "Flip 3"));
         }
+        // Modifier cards
         deck.add(new Card("Modify", "+2"));
         deck.add(new Card("Modify", "+4"));
         deck.add(new Card("Modify", "+6"));
