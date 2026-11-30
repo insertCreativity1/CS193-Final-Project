@@ -86,8 +86,7 @@ public class Player {
     public ArrayList<Card> flip3(Deck deck) {
         ArrayList<Card> pending = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
-            Card c = deck.deal();
-            System.out.println(name + " flipped " + c.getValue());
+            Card c = this.hit(deck);
 
             // Set action cards aside
             if (c.getType().equals("Action") && !c.getValue().equals("Second Chance")) {
@@ -102,6 +101,51 @@ public class Player {
             pending.clear();
         }
         return pending;
+    }
+
+    // Removes card from player's hand
+    public void removeCard(Card card) {
+        if (hand.remove(card) && card.getType().equals("Number")) {
+            numCount--;
+        }
+    }
+
+    // Check that only one second chance is in a hand
+    public boolean canReceive(Card incoming, Card leaving) {
+        if (incoming.getValue().equals("Second Chance") && secondChance(false)) {
+            return leaving != null && leaving.getValue().equals("Second Chance");
+        }
+        return true;
+    }
+
+    // Adds card from another player
+    public boolean receiveCard(Card c) {
+        if (c.getType().equals("Number")) {
+            boolean duplicate = false;
+            for (Card card : hand) {
+                if (card.getType().equals("Number") && card.getValue().equals(c.getValue())) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (duplicate) {
+                if (secondChance(true)) {
+                    System.out.println(name + " used their Second Chance! The duplicate "
+                            + c.getValue() + " and the Second Chance are discarded.");
+                    return true;
+                }
+                active = false;
+                System.out.println(name + " busted!\nPlay again next round.");
+                hand.clear();
+                numCount = 0;
+                return false;
+            }
+            hand.add(c);
+            numCount++;
+        } else {
+            hand.add(c);
+        }
+        return true;
     }
 
     // Clear player's hand when each round ends

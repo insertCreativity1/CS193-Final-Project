@@ -34,6 +34,8 @@ public class Deck {
             deck.add(new Card("Action", "Freeze"));
             deck.add(new Card("Action", "Second Chance"));
             deck.add(new Card("Action", "Flip 3"));
+            deck.add(new Card("Action", "Steal"));
+            deck.add(new Card("Action", "Swap"));
         }
         // Modifier cards
         deck.add(new Card("Modify", "+2"));
