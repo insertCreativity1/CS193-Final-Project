@@ -6,6 +6,7 @@ public class Player {
     boolean active;
     int numCount;
     int total;
+    int overallTotal;
 
     // Constructor
     public Player (String name) {
@@ -14,6 +15,7 @@ public class Player {
         this.active = true;
         this.numCount = 0;
         this.total = 0;
+        int overallTotal = 0;
     }
 
     // When a player draws a card
@@ -77,26 +79,26 @@ public class Player {
         return false;
     }
 
-    public void flip3(Deck deck) {
+    // Flip3 action card - forces a player to flip 3 cards in a row
+    public ArrayList<Card> flip3(Deck deck) {
+        ArrayList<Card> pending = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
             Card c = deck.deal();
-            if (c.getType().equals("Number")) {
-                for (Card card : hand) {
-                    if (c.getValue().equals(card.getValue())) {
-                        if (!this.secondChance(true)) {
-                            active = false;
-                            System.out.println(name + " busted!\nPlay again next round.");
-                        }
-                    } else {
-                        hand.add(c);
-                        numCount++;
-                    }
-                }
+            System.out.println(name + " flipped " + c.getValue());
+
+            // Set action cards aside
+            if (c.getType().equals("Action") && !c.getValue().equals("Second Chance")) {
+                pending.add(c);
+                continue;
             }
-            if (flippedSeven()) {
+            if (hand.size() == 0 || flippedSeven()) {
                 break;
             }
         }
+        if (!active || flippedSeven()) {
+            pending.clear();
+        }
+        return pending;
     }
 
     // Clear player's hand when each round ends
@@ -126,6 +128,7 @@ public class Player {
                 }
             }
         }
+        overallTotal += total;
         hand.clear();
         active = true;
         numCount = 0;
@@ -147,5 +150,9 @@ public class Player {
 
     public int getTotal() {
         return total;
+    }
+
+    public int getOverallTotal() {
+        return overallTotal;
     }
 }

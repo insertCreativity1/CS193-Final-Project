@@ -95,7 +95,7 @@ public static void main(String[] args) {
         int inactivePlayers = 0;
         for (int i = 0; i < playerCount; i++) {
             // Entire game over
-            if (players[i].getTotal() >= 20) {
+            if (players[i].getOverallTotal() >= 20) {
                 running = false;
                 break;
             }
@@ -106,7 +106,7 @@ public static void main(String[] args) {
                 System.out.println("This round has ended. Counting totals...");
                 for (int j = 0; j < playerCount; j++) {
                     players[j].endRound();
-                    System.out.println(players[j].getName() + "'s total is " + players[j].getTotal());
+                    System.out.println(players[j].getName() + "'s total is " + players[j].getOverallTotal());
                 }
             } else if (!players[i].isActive()) {
                 inactivePlayers++;
@@ -118,7 +118,7 @@ public static void main(String[] args) {
             System.out.println("This round has ended. Counting totals...");
             for (int j = 0; j < playerCount; j++) {
                 players[j].endRound();
-                System.out.println(players[j].getName() + "'s total is " + players[j].getTotal());
+                System.out.println(players[j].getName() + "'s total is " + players[j].getOverallTotal());
             }
         }
     }
